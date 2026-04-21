@@ -2,10 +2,11 @@ package common
 
 import (
 	"encoding/base64"
-	"github.com/dgrijalva/jwt-go"
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/liu599/FileServer/src/setting"
 	"golang.org/x/crypto/scrypt"
-	"time"
 )
 
 func GeneratePwd(password string) (pwd string) {
@@ -15,13 +16,10 @@ func GeneratePwd(password string) (pwd string) {
 }
 
 func GenerateToken(username string, environmentVariable string) string {
-
-	token := jwt.New(jwt.SigningMethodHS256)
-	claims := make(jwt.MapClaims)
-	claims["exp"] = time.Now().Add(time.Hour * time.Duration(1)).Unix()
-	claims["iat"] = time.Now().Unix()
-	token.Claims = claims
-	//fmt.Printf("\n%v\n", username + environmentVariable)
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"exp": time.Now().Add(time.Hour).Unix(),
+		"iat": time.Now().Unix(),
+	})
 	tokenString, _ := token.SignedString([]byte(username + environmentVariable))
 
 	return tokenString

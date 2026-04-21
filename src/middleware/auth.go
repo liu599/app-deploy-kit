@@ -24,36 +24,8 @@ func VerifyToken(maps interface{}) string {
 	return flag
 }
 
-func contains(array []string, val string) bool {
-	for i := 0; i < len(array); i++ {
-		if array[i] == val {
-			return true
-		}
-	}
-	return false
-}
-
-var Whitelist = []string{
-	"/token.get",
-	"/files",
-	"/nhfiles",
-	"/filelist",
-	"/nekofile",
-	"/token.auth",
-	"/ecs-music-create",
-	"/ecs-music",
-	"/tag.filelist",
-	"/filelist.tag",
-	"/aiminfile.thumb",
-}
-
 func TokenAuthMiddleware(c *gin.Context) {
 	fmt.Println(c.Request.RequestURI)
-	if c.Request.Method == "GET" || contains(Whitelist, c.Request.RequestURI) {
-		c.Next()
-		return
-	}
-
 	uid := c.Request.FormValue("uid")
 	token := c.Request.FormValue("token")
 	if uid == "" || token == "" {

@@ -1,56 +1,59 @@
 module github.com/liu599/FileServer
 
+go 1.24
+
 require (
-	github.com/dgrijalva/jwt-go v3.2.0+incompatible
 	github.com/garyburd/redigo v1.6.0
-	github.com/gin-contrib/cors v0.0.0-20181008113111-488de3ec974f
-	github.com/gin-contrib/sse v0.0.0-20170109093832-22d885f9ecc7 // indirect
-	github.com/gin-gonic/gin v1.3.0
-	github.com/go-ini/ini v1.51.0
+	github.com/gin-contrib/cors v1.7.6
+	github.com/gin-gonic/gin v1.11.0
+	github.com/go-ini/ini v1.67.0
 	github.com/go-sql-driver/mysql v1.4.1
+	github.com/golang-jwt/jwt/v5 v5.2.2
 	github.com/jinzhu/gorm v1.9.11
-	github.com/json-iterator/go v1.1.8 // indirect
-	github.com/mattn/go-isatty v0.0.4 // indirect
 	github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646
-	github.com/smartystreets/goconvey v1.6.4 // indirect
-	github.com/stretchr/testify v1.3.0
-	github.com/ugorji/go/codec v0.0.0-20181125142609-66da5d561eb7 // indirect
-	golang.org/x/crypto v0.0.0-20190510104115-cbcb75029529
-	gopkg.in/go-playground/assert.v1 v1.2.1 // indirect
-	gopkg.in/go-playground/validator.v8 v8.18.2 // indirect
-	gopkg.in/ini.v1 v1.52.0 // indirect
+	github.com/stretchr/testify v1.11.1
+	golang.org/x/crypto v0.40.0
 	gopkg.in/mgo.v2 v2.0.0-20190816093944-a6b53ec6cb22
 	gopkg.in/olivere/elastic.v5 v5.0.84
 )
 
-replace (
-	cloud.google.com/go => github.com/googleapis/google-cloud-go v0.0.0-20191209174329-0a414e0b1324
-	golang.org/x/crypto => github.com/golang/crypto v0.0.0-20190313024323-a1f597ede03a
-
-	golang.org/x/exp => github.com/golang/exp v0.0.0-20191129062945-2f5052295587
-
-	golang.org/x/lint => github.com/golang/lint v0.0.0-20190409202823-959b441ac422
-
-	golang.org/x/net => github.com/golang/net v0.0.0-20190318221613-d196dffd7c2b
-
-	golang.org/x/oauth2 => github.com/golang/oauth2 v0.0.0-20190523182746-aaccbc9213b0
-
-	golang.org/x/sync => github.com/golang/sync v0.0.0-20190227155943-e225da77a7e6
-
-	golang.org/x/sys => github.com/golang/sys v0.0.0-20190318195719-6c81ef8f67ca
-
-	golang.org/x/text => github.com/golang/text v0.3.0
-
-	golang.org/x/time => github.com/golang/time v0.0.0-20190308202827-9d24e82272b4
-
-	golang.org/x/tools => github.com/golang/tools v0.0.0-20190529010454-aa71c3f32488
-
-	google.golang.org/appengine => github.com/golang/appengine v1.6.1-0.20190515044707-311d3c5cf937
-
-	google.golang.org/genproto => github.com/google/go-genproto v0.0.0-20190522204451-c2c4e71fbf69
-
-	google.golang.org/grpc => github.com/grpc/grpc-go v1.21.0
-
+require (
+	github.com/bytedance/sonic v1.14.0 // indirect
+	github.com/bytedance/sonic/loader v0.3.0 // indirect
+	github.com/cloudwego/base64x v0.1.6 // indirect
+	github.com/davecgh/go-spew v1.1.1 // indirect
+	github.com/gabriel-vasile/mimetype v1.4.9 // indirect
+	github.com/gin-contrib/sse v1.1.0 // indirect
+	github.com/go-playground/locales v0.14.1 // indirect
+	github.com/go-playground/universal-translator v0.18.1 // indirect
+	github.com/go-playground/validator/v10 v10.27.0 // indirect
+	github.com/goccy/go-json v0.10.5 // indirect
+	github.com/goccy/go-yaml v1.18.0 // indirect
+	github.com/jinzhu/inflection v1.0.0 // indirect
+	github.com/json-iterator/go v1.1.12 // indirect
+	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
+	github.com/kr/text v0.2.0 // indirect
+	github.com/leodido/go-urn v1.4.0 // indirect
+	github.com/mailru/easyjson v0.0.0-20180730094502-03f2033d19d5 // indirect
+	github.com/mattn/go-isatty v0.0.20 // indirect
+	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
+	github.com/modern-go/reflect2 v1.0.2 // indirect
+	github.com/pelletier/go-toml/v2 v2.2.4 // indirect
+	github.com/pkg/errors v0.8.1 // indirect
+	github.com/pmezard/go-difflib v1.0.0 // indirect
+	github.com/quic-go/qpack v0.5.1 // indirect
+	github.com/quic-go/quic-go v0.54.0 // indirect
+	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
+	github.com/ugorji/go/codec v1.3.0 // indirect
+	go.uber.org/mock v0.5.0 // indirect
+	golang.org/x/arch v0.20.0 // indirect
+	golang.org/x/mod v0.25.0 // indirect
+	golang.org/x/net v0.42.0 // indirect
+	golang.org/x/sync v0.16.0 // indirect
+	golang.org/x/sys v0.35.0 // indirect
+	golang.org/x/text v0.27.0 // indirect
+	golang.org/x/tools v0.34.0 // indirect
+	google.golang.org/appengine v1.4.0 // indirect
+	google.golang.org/protobuf v1.36.9 // indirect
+	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
-
-go 1.13

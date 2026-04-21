@@ -9,6 +9,7 @@ import (
 )
 
 func main() {
+	setting.MustInitForOps()
 	gin.SetMode(setting.RunMode)
 
 	engine := bootstrap.NewBaseEngine()

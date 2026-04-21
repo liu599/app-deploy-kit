@@ -4,12 +4,16 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/go-ini/ini"
 )
 
 var (
-	Cfg *ini.File
+	mu sync.Mutex
+
+	Cfg        *ini.File
+	ConfigPath string
 
 	RunMode string
 
@@ -40,25 +44,49 @@ var (
 )
 
 func init() {
-	var err error
-	Cfg, err = ini.Load(resolveConfigPath())
-	if err != nil {
+	MustInitDefault()
+}
+
+func MustInitDefault() {
+	if err := Init(resolveConfigPath("")); err != nil {
 		log.Fatalf("Fail to parse 'conf/my.ini': %v", err)
 	}
+}
+
+func MustInitForLegacy() {
+	if err := Init(resolveConfigPath("legacy")); err != nil {
+		log.Fatalf("Fail to parse legacy config: %v", err)
+	}
+}
+
+func MustInitForOps() {
+	if err := Init(resolveConfigPath("ops")); err != nil {
+		log.Fatalf("Fail to parse ops config: %v", err)
+	}
+}
+
+func Init(configPath string) error {
+	mu.Lock()
+	defer mu.Unlock()
+
+	cfg, err := ini.Load(configPath)
+	if err != nil {
+		return err
+	}
+
+	Cfg = cfg
+	ConfigPath = configPath
 
 	LoadBase()
 	LoadServer()
 	LoadApp()
 	LoadDataBase()
+
+	return nil
 }
 
-func resolveConfigPath() string {
-	candidates := []string{
-		filepath.FromSlash("src/conf/my-config.ini"),
-		filepath.FromSlash("src/conf/config-sample.ini"),
-		filepath.FromSlash("../../src/conf/my-config.ini"),
-		filepath.FromSlash("../../src/conf/config-sample.ini"),
-	}
+func resolveConfigPath(target string) string {
+	candidates := configCandidates(target)
 
 	for _, candidate := range candidates {
 		if _, err := os.Stat(candidate); err == nil {
@@ -67,6 +95,40 @@ func resolveConfigPath() string {
 	}
 
 	return filepath.FromSlash("src/conf/my-config.ini")
+}
+
+func configCandidates(target string) []string {
+	base := []string{
+		filepath.FromSlash("src/conf/my-config.ini"),
+		filepath.FromSlash("src/conf/config-sample.ini"),
+		filepath.FromSlash("../../src/conf/my-config.ini"),
+		filepath.FromSlash("../../src/conf/config-sample.ini"),
+	}
+
+	var envCandidates []string
+	switch target {
+	case "legacy":
+		envCandidates = append(envCandidates,
+			os.Getenv("LEGACY_SERVER_CONFIG"),
+			os.Getenv("FILESERVER_CONFIG"),
+		)
+	case "ops":
+		envCandidates = append(envCandidates,
+			os.Getenv("OPS_SERVER_CONFIG"),
+			os.Getenv("FILESERVER_CONFIG"),
+		)
+	default:
+		envCandidates = append(envCandidates, os.Getenv("FILESERVER_CONFIG"))
+	}
+
+	var candidates []string
+	for _, candidate := range envCandidates {
+		if candidate != "" {
+			candidates = append(candidates, candidate)
+		}
+	}
+
+	return append(candidates, base...)
 }
 
 func LoadBase() {

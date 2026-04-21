@@ -10,6 +10,7 @@ import (
 )
 
 func main() {
+	setting.MustInitForLegacy()
 	gin.SetMode(setting.RunMode)
 	model.MustInitMySQL()
 	defer model.CloseMySQL()

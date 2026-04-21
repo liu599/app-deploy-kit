@@ -1,25 +1,31 @@
 package model
 
 import (
+	"fmt"
 	"testing"
+	"time"
 
 	"github.com/liu599/FileServer/src/data"
-	"github.com/liu599/FileServer/src/utils"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestDeleteTag(t *testing.T) {
 	requireLegacyMySQLTests(t)
+	uniq := fmt.Sprintf("%d", time.Now().UnixNano())
 	tag := data.Tag{
-		TagId:   "test_id",
-		TagLink: "test_link",
-		TagName: "TAG",
+		TagId:   "test_id_" + uniq,
+		TagLink: "test_link_" + uniq,
+		TagName: "TAG_" + uniq,
 	}
-	// FIXME: After testing once, the tag is soft_deleted, which makes CreateTag error
+
 	assert.Equal(t, nil, CreateTag(tag))
-	assert.Equal(t, false, utils.SafeDelete(db, tag))
 
 	found, err := FetchTag(tag)
 	assert.Equal(t, nil, err)
-	assert.Equal(t, true, utils.SafeDelete(db, found))
+	assert.Equal(t, tag.TagId, found.TagId)
+
+	assert.Equal(t, nil, DeleteTag(tag))
+
+	_, err = FetchTag(tag)
+	assert.NotNil(t, err)
 }

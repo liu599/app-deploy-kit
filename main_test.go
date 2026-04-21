@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -13,10 +14,10 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/gin-gonic/gin/json"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/liu599/FileServer/src/controller"
 	"github.com/liu599/FileServer/src/data"
+	"github.com/liu599/FileServer/src/model"
 	"gopkg.in/mgo.v2/bson"
 )
 
@@ -32,6 +33,13 @@ CREATE TABLE IF NOT EXISTS files
 ) character set = utf8`
 
 func TestMain(m *testing.M) {
+	if legacyMySQLTestsEnabled() {
+		if err := model.InitMySQL(); err != nil {
+			panic(err)
+		}
+		defer model.CloseMySQL()
+	}
+
 	code := m.Run()
 	os.Exit(code)
 }
