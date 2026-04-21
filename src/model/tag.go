@@ -7,25 +7,24 @@ import (
 
 func FetchTagList() ([]data.Tag, error) {
 	var tags []data.Tag
-	err := db.Find(&tags)
-	return tags, err.Error
+	err := db.Find(&tags).Error
+	return tags, err
 }
 
 func FetchTag(minquery data.Tag) (data.Tag, error) {
 	var tags data.Tag
-	err := db.Where(&minquery).Find(&tags)
-	return tags, err.Error
+	err := db.Where(&minquery).Find(&tags).Error
+	return tags, err
 }
 
 func FetchTagMap(minquery data.Tag) (data.Tag, error) {
 	var tag data.Tag
-	err := db.FirstOrCreate(&tag, &minquery)
-	return tag, err.Error
+	err := db.Where(&minquery).FirstOrCreate(&tag).Error
+	return tag, err
 }
 
 func CreateTag(minquery data.Tag) error {
-	err := db.Create(&minquery)
-	return err.Error
+	return db.Create(&minquery).Error
 }
 
 func DeleteTag(minquery data.Tag) error {
@@ -38,6 +37,5 @@ func DeleteTag(minquery data.Tag) error {
 }
 
 func UpdateTag(minquery data.Tag) error {
-	db.Model(&minquery).Updates(minquery)
-	return nil
+	return db.Model(&minquery).Updates(minquery).Error
 }

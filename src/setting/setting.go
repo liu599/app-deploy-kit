@@ -33,6 +33,10 @@ var (
 	DBConnMaxLifetimeMinute int
 	DBConnMaxIdleTimeMinute int
 	ALLOWTYPE               string
+	OpsSQLiteEnabled        bool
+	OpsSQLitePath           string
+	OpsSQLiteAutoMigrate    bool
+	OpsSQLiteLogRoot        string
 
 	PageSize         int
 	JwtSecret        string
@@ -81,6 +85,7 @@ func Init(configPath string) error {
 	LoadServer()
 	LoadApp()
 	LoadDataBase()
+	LoadOpsSQLite()
 
 	return nil
 }
@@ -165,6 +170,22 @@ func LoadDataBase() {
 	DBHost = sec.Key("HOST").MustString("127.0.0.1:3306")
 	DBConnMaxLifetimeMinute = sec.Key("CONN_MAX_LIFETIME_MINUTE").MustInt(30)
 	DBConnMaxIdleTimeMinute = sec.Key("CONN_MAX_IDLE_TIME_MINUTE").MustInt(10)
+}
+
+func LoadOpsSQLite() {
+	sec, err := Cfg.GetSection("ops_sqlite")
+	if err != nil {
+		OpsSQLiteEnabled = false
+		OpsSQLitePath = filepath.FromSlash("./data/ops.db")
+		OpsSQLiteAutoMigrate = true
+		OpsSQLiteLogRoot = filepath.FromSlash("./data/task-logs")
+		return
+	}
+
+	OpsSQLiteEnabled = sec.Key("ENABLE").MustBool(true)
+	OpsSQLitePath = sec.Key("PATH").MustString(filepath.FromSlash("./data/ops.db"))
+	OpsSQLiteAutoMigrate = sec.Key("AUTO_MIGRATE").MustBool(true)
+	OpsSQLiteLogRoot = sec.Key("LOG_ROOT").MustString(filepath.FromSlash("./data/task-logs"))
 }
 
 func LoadApp() {

@@ -10,7 +10,7 @@ func GetAuth(maps interface{}) (authUserData data.Auth) {
 }
 
 func VerifyAuth(maps interface{}) bool {
-	var count int
+	var count int64
 	db.Model(&data.Auth{}).Where(maps).Count(&count)
 	return count > 0
 }

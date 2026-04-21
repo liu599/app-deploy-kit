@@ -6,9 +6,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jinzhu/gorm"
-	_ "github.com/jinzhu/gorm/dialects/mysql"
 	"github.com/liu599/FileServer/src/setting"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
+	"gorm.io/gorm/schema"
 )
 
 var (
@@ -19,21 +20,26 @@ var (
 
 func InitMySQL() error {
 	dbInitOnce.Do(func() {
-		db, dbInitErr = gorm.Open(setting.DBType, fmt.Sprintf("%s:%s@tcp(%s)/%s?charset=utf8&parseTime=True&loc=Local",
+		dsn := fmt.Sprintf("%s:%s@tcp(%s)/%s?charset=utf8&parseTime=True&loc=Local",
 			setting.DBUser,
 			setting.DBPassword,
 			setting.DBHost,
-			setting.DBName))
+			setting.DBName,
+		)
+		db, dbInitErr = gorm.Open(mysql.Open(dsn), &gorm.Config{
+			NamingStrategy: schema.NamingStrategy{
+				SingularTable: true,
+			},
+		})
 		if dbInitErr != nil {
 			return
 		}
 
-		gorm.DefaultTableNameHandler = func(db *gorm.DB, defaultTableName string) string {
-			return defaultTableName
+		sqlDB, err := db.DB()
+		if err != nil {
+			dbInitErr = err
+			return
 		}
-		db.SingularTable(true)
-
-		sqlDB := db.DB()
 		sqlDB.SetMaxIdleConns(setting.MaxIdle)
 		sqlDB.SetMaxOpenConns(setting.MaxOpen)
 		sqlDB.SetConnMaxLifetime(time.Duration(setting.DBConnMaxLifetimeMinute) * time.Minute)
@@ -55,5 +61,9 @@ func CloseMySQL() error {
 	if db == nil {
 		return nil
 	}
-	return db.DB().Close()
+	sqlDB, err := db.DB()
+	if err != nil {
+		return err
+	}
+	return sqlDB.Close()
 }

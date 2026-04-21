@@ -3,7 +3,7 @@ package utils
 import (
 	"reflect"
 
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 )
 
 func IsEmpty(v interface{}) bool {
@@ -57,7 +57,7 @@ func SafeDelete(db *gorm.DB, s interface{}) bool {
 		if field.Name == "ID" {
 			return true
 		} else if conf, ok := field.Tag.Lookup("gorm"); ok {
-			if conf == "primary_key" {
+			if conf == "primary_key" || conf == "primaryKey" {
 				return true
 			}
 		}

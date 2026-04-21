@@ -1,7 +1,7 @@
 package data
 
 import (
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 )
 
 type (
@@ -18,7 +18,7 @@ type (
 	Aimifile struct {
 		gorm.Model
 		FileName     string `json:"fileName"`
-		FileId       string `gorm:"primary_key" json:"fileId"`
+		FileId       string `gorm:"primaryKey" json:"fileId"`
 		HashId       string `json:"hashId"`
 		RelativePath string `json:"relativePath"`
 		ImageInfo    string `json:"Imageinfo"`
@@ -26,7 +26,7 @@ type (
 	}
 	Tag struct {
 		gorm.Model
-		TagId     string      `gorm:"primary_key" json:"tagid"`
+		TagId     string      `gorm:"primaryKey" json:"tagid"`
 		TagLink   string      `json:"taglink"`
 		TagName   string      `json:"tagname"`
 		Aimifiles []*Aimifile `gorm:"many2many:aimifile_tags;"`
@@ -76,7 +76,7 @@ type (
 		AlbumPic  string `json:"albumpic"`
 	}
 	NekofileBasic struct {
-		FileNo             int    `gorm:"primary_key"`
+		FileNo             int    `gorm:"primaryKey"`
 		FileName           string `json:"fileName"`
 		FileId             string `json:"fileId"`
 		HashId             string `json:"hashId"`

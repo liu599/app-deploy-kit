@@ -6,19 +6,16 @@ import (
 
 func FetchMusicList() ([]data.Nekomusic, error) {
 	var music []data.Nekomusic
-	err := db.Find(&music)
-	return music, err.Error
+	err := db.Find(&music).Error
+	return music, err
 }
 
 func FetchMusic(query data.Nekomusic) (data.Nekomusic, error) {
 	var music data.Nekomusic
-	err := db.Where(&query).Find(&music)
-	return music, err.Error
+	err := db.Where(&query).Find(&music).Error
+	return music, err
 }
 
 func CreateMusicItem(file data.Nekomusic) error {
-	if !db.NewRecord(file) {
-		return nil
-	}
 	return db.Create(&file).Error
 }

@@ -24,18 +24,18 @@ func CreateTagFile(aimifile data.Aimifile) error {
 		return errors.New("FILE ALREADY EXISTS")
 	}
 
-	err := db.Create(&aimifile)
+	err := db.Create(&aimifile).Error
 	if err != nil {
-		return err.Error
+		return err
 	}
 	return nil
 }
 
 func FetchAimiFile(aimiMap map[string]interface{}) (error, data.Aimifile) {
 	var file data.Aimifile
-	err := db.Where(aimiMap).Find(&file)
-	if err.Error != nil {
-		return err.Error, file
+	err := db.Where(aimiMap).Find(&file).Error
+	if err != nil {
+		return err, file
 	}
 	return nil, file
 }
@@ -47,11 +47,20 @@ func FetchAimiFileListByTag(tagMap map[string]interface{}, pager *data.Pager) []
 	pagenumber, _ := strconv.Atoi(pager.Pagenum)
 	spoint := pagesize * (pagenumber - 1)
 	db.Where(tagMap).Find(&tag)
-	db.Preload("Tags").Model(&tag).Related(&aimifile, "Aimifiles")
+	db.Model(&tag).Association("Aimifiles").Find(&aimifile)
 	pager.Total = strconv.Itoa(len(aimifile))
-	// db.Debug().Preload("Tags").Model(&tag).Related(&aimifile, "Aimifiles")
-	db.Debug().Offset(spoint).Limit(pagesize).Preload("Tags").Model(&tag).Related(&aimifile, "Aimifiles")
-	return aimifile
+	if spoint >= len(aimifile) {
+		return []data.Aimifile{}
+	}
+	end := spoint + pagesize
+	if end > len(aimifile) {
+		end = len(aimifile)
+	}
+	result := aimifile[spoint:end]
+	for i := range result {
+		db.Preload("Tags").First(&result[i], result[i].ID)
+	}
+	return result
 }
 
 func FetchTagsbyAimiFile(aimifileMap map[string]interface{}, pager *data.Pager) []data.Tag {
@@ -62,10 +71,16 @@ func FetchTagsbyAimiFile(aimifileMap map[string]interface{}, pager *data.Pager) 
 	spoint := pagesize * (pagenumber - 1)
 	var aimifile data.Aimifile
 	db.Where(aimifileMap).Find(&aimifile)
-	db.Model(&aimifile).Related(&tag, "Tags")
+	db.Model(&aimifile).Association("Tags").Find(&tag)
 	pager.Total = strconv.Itoa(len(tag))
-	db.Offset(spoint).Limit(pager.Pagesize).Model(&aimifile).Related(&tag, "Tags")
-	return tag
+	if spoint >= len(tag) {
+		return []data.Tag{}
+	}
+	end := spoint + pagesize
+	if end > len(tag) {
+		end = len(tag)
+	}
+	return tag[spoint:end]
 }
 
 func AddPathToDatabase(userpath, filetype string) error {
@@ -106,7 +121,7 @@ func AddPathToDatabase(userpath, filetype string) error {
 			RelativePath: strings.Join(tmp2, ""),
 			Tags:         []*data.Tag{&tag},
 		}
-		var _ = db.Create(&aimifile)
+		var _ = db.Create(&aimifile).Error
 
 		_ = os.Rename(filephyurl, tmp[0]+salt+"__"+tmp1[len(tmp1)-1])
 

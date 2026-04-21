@@ -7,19 +7,18 @@ import (
 
 func FetchRelationships() ([]data.Relationship, error) {
 	var relationships []data.Relationship
-	err := db.Find(&relationships)
-	return relationships, err.Error
+	err := db.Find(&relationships).Error
+	return relationships, err
 }
 
 func CreateRelationship(relationship data.Relationship) error {
-	err := db.Create(&relationship)
-	return err.Error
+	return db.Create(&relationship).Error
 }
 
 func FetchRelationship(relationship data.Relationship) (data.Relationship, error) {
 	var relationships data.Relationship
-	err := db.Where(&relationship).Find(&relationships)
-	return relationships, err.Error
+	err := db.Where(&relationship).Find(&relationships).Error
+	return relationships, err
 }
 
 func DeleteRelationship(relationship data.Relationship) error {

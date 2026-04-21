@@ -15,24 +15,21 @@ import (
 
 func FetchFileList() ([]data.Nekofile, error) {
 	var files []data.Nekofile
-	err := db.Find(&files)
-	return files, err.Error
+	err := db.Find(&files).Error
+	return files, err
 }
 
 func FetchFile(query data.Nekofile) (data.Nekofile, error) {
 	var file data.Nekofile
-	err := db.Where(&query).Find(&file)
-	if err.Error != nil {
-		return file, err.Error
+	err := db.Where(&query).Find(&file).Error
+	if err != nil {
+		return file, err
 	}
 	file.Src = utils.GenSource(file.Relative_Path, file.FileId, "__", file.FileName)
 	return file, nil
 }
 
 func CreateFile(file data.NekofileBasic) error {
-	if !db.NewRecord(file) {
-		return nil
-	}
 	return db.Create(&file).Error
 }
 
